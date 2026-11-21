@@ -1,3 +1,6 @@
+2026.11.21
+- fix: avoid deprecated API: get_filename
+
 2025.12.29
 - fix: avoid deprecated API
 

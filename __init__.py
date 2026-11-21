@@ -66,7 +66,7 @@ def save_all(msg):
 
 
 def save_one(e, msg):
-    fn = e.get_filename()
+    fn = e.get_prop(PROP_FN, '')
     if not fn: return
 
     if opt_ignore_temp_files:
@@ -202,7 +202,7 @@ class Command:
         # Used only to catch when Config file is modified and saved
         Log.debug('on_close event')
 
-        fn = ed_self.get_filename()
+        fn = ed_self.get_prop(PROP_FN, '')
         if not fn: return
 
         if fn == fn_config:
