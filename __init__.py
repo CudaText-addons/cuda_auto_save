@@ -59,9 +59,11 @@ def save_all(msg):
         save_one(e, _('Saving file') + ' (' + msg + ')')
 
     if opt_save_session:
-        text = app_path(APP_FILE_SESSION) + ';' + opt_session_flags
-        if msg==_('By timer'):
-            text += 't'
+        text = app_path(APP_FILE_SESSION)
+        if app_api_version()>='1.0.415':
+            text += ';'+opt_session_flags
+            if msg==_('By timer'):
+                text += 't'
         app_proc(PROC_SAVE_SESSION, text)
         Log.info(_('Saving session') + ' (' + msg + ')')
 
