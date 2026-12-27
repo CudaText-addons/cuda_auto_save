@@ -4,6 +4,9 @@ from cudatext import *
 
 import tempfile
 
+from cudax_lib import get_translation
+_ = get_translation(__file__)  # I18N
+
 plugin_name = __name__
 fn_config = os.path.join(app_path(APP_DIR_SETTINGS), 'cuda_auto_save.ini')
 
@@ -41,9 +44,9 @@ def str_to_bool(s): return s == '1'
 
 
 def get_log_file_size(fn_KB_size):
-    msg = 'Max auto-saving file size: ' + \
+    msg = _('Max auto-saving file size: ') + \
           str(opt_save_max_mb_size_file * 1024) + \
-          ' KBs / Current file size: ' + str(fn_KB_size) + ' KBs'
+          _(' KBs / Current file size: ') + str(fn_KB_size) + _(' KBs')
     return msg
 
 
@@ -53,16 +56,16 @@ def save_all(msg):
 
     for h in ed_handles():
         e = Editor(h)
-        save_one(e, 'Saving file (' + msg + ')')
+        save_one(e, _('Saving file (') + msg + ')')
 
     if opt_save_session:
         text = app_path(APP_FILE_SESSION)
         if app_api_version()>='1.0.415':
             text += ';'+opt_session_flags
-            if msg=='By timer':
+            if msg==_('By timer'):
                 text += 't'
         app_proc(PROC_SAVE_SESSION, text)
-        Log.info('Saving session (' + msg + ')')
+        Log.info(_('Saving session (') + msg + ')')
 
 
 def save_one(e, msg):
@@ -77,7 +80,7 @@ def save_one(e, msg):
     if not e.get_prop(PROP_MODIFIED, ''):
         return
 
-    Log.debug('Processing file: ' + fn)
+    Log.debug(_('Processing file: ') + fn)
     if os.path.isfile(fn):
         fn_KB_size = os.path.getsize(fn) // 1024
         Log.debug(get_log_file_size(fn_KB_size))
@@ -86,11 +89,11 @@ def save_one(e, msg):
             e.save()
             Log.info(msg + ': ' + fn)
     else:
-        Log.info('File was moved or deleted: ' + fn)
+        Log.info(_('File was moved or deleted: ') + fn)
 
 
 def timer_tick(tag='', info=''):
-    save_all('By timer')
+    save_all(_('By timer'))
 
 
 def recreate_events(inc_event='', setup_timer=1):
@@ -107,7 +110,7 @@ def recreate_events(inc_event='', setup_timer=1):
     # Read settings if config file exists.
     if os.path.isfile(fn_config):
         opt_save_interval_seconds = int(ini_read(fn_config, 'op', 'save_interval_seconds', str(opt_save_interval_seconds)))
-        opt_save_interval_seconds = max(10, opt_save_interval_seconds) if opt_save_interval_seconds > 0 else 0 # dont allow too small value
+        opt_save_interval_seconds = max(10, opt_save_interval_seconds) if opt_save_interval_seconds > 0 else 0 # don't allow too small value
         opt_save_max_mb_size_file = int(ini_read(fn_config, 'op', 'save_max_MB_file_size', str(opt_save_max_mb_size_file)))
         opt_save_onclose = str_to_bool(ini_read(fn_config, 'op', 'save_before_closing_tab', bool_to_str(opt_save_onclose)))
         opt_save_ondeact = str_to_bool(ini_read(fn_config, 'op', 'save_on_deactivate', bool_to_str(opt_save_ondeact)))
@@ -130,7 +133,7 @@ def recreate_events(inc_event='', setup_timer=1):
     if opt_save_onchange:
         events.append('on_change_slow')
 
-    Log.info('Recreating events: ' + ','.join(events))
+    Log.info(_('Recreating events: ') + ','.join(events))
     app_proc(PROC_EVENTS_UNSUB, plugin_name + ';' + 'on_close_pre,on_app_deactivate,on_focus,on_change_slow' + ';;')
     if events:
         app_proc(PROC_EVENTS_SUB, plugin_name + ';' + ','.join(events) + ';;')
@@ -138,11 +141,11 @@ def recreate_events(inc_event='', setup_timer=1):
     if setup_timer != 1: return
 
     if opt_save_interval_seconds > 0:
-        Log.info('Turning on timer_tick function.')
+        Log.info(_('Turning on timer_tick function.'))
         timer_proc(TIMER_START, 'module=cuda_auto_save;func=timer_tick;',
                    opt_save_interval_seconds*1000)
     else:
-        Log.info('Turning off timer_tick function.')
+        Log.info(_('Turning off timer_tick function.'))
         timer_proc(TIMER_STOP, 'module=cuda_auto_save;func=timer_tick;', 0)
 
 
@@ -184,19 +187,19 @@ class Command:
 
     def on_close_pre(self, ed_self):
         Log.debug('on_close_pre event')
-        save_one(ed_self, 'Closing file')
+        save_one(ed_self, _('Closing file'))
 
     def on_app_deactivate(self, ed_self):
         Log.debug('on_app_deactivate event')
-        save_all('App deactivated')
+        save_all(_('App deactivated'))
 
     def on_focus(self, ed_self):
         Log.debug('on_focus event')
-        save_all('Focus changed')
+        save_all(_('Focus changed'))
 
     def on_change_slow(self, ed_self):
         Log.debug('on_change_slow event')
-        save_one(ed_self, 'Editor changed')
+        save_one(ed_self, _('Editor changed'))
 
     def on_close(self, ed_self):
         # Used only to catch when Config file is modified and saved

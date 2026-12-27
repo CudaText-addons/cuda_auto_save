@@ -1,3 +1,6 @@
+2026.12.27
++ add: i18n (by Markus F.)
+
 2026.11.21
 - fix: avoid deprecated API: get_filename
 
