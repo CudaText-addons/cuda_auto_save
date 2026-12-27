@@ -44,9 +44,9 @@ def str_to_bool(s): return s == '1'
 
 
 def get_log_file_size(fn_KB_size):
-    # debug-log string, do not localize
-    msg = 'Max auto-saving file size: %d KB / Current file size: %d KB' % \
-          (opt_save_max_mb_size_file * 1024, fn_KB_size)
+    msg = _('Max auto-saving file size: ') + \
+          str(opt_save_max_mb_size_file * 1024) + \
+          _(' KBs / Current file size: ') + str(fn_KB_size) + _(' KBs')
     return msg
 
 
@@ -56,7 +56,7 @@ def save_all(msg):
 
     for h in ed_handles():
         e = Editor(h)
-        save_one(e, _('Saving file') + ' (' + msg + ')')
+        save_one(e, _('Saving file (') + msg + ')')
 
     if opt_save_session:
         text = app_path(APP_FILE_SESSION)
@@ -65,7 +65,7 @@ def save_all(msg):
             if msg==_('By timer'):
                 text += 't'
         app_proc(PROC_SAVE_SESSION, text)
-        Log.info(_('Saving session') + ' (' + msg + ')')
+        Log.info(_('Saving session (') + msg + ')')
 
 
 def save_one(e, msg):
